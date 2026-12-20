@@ -228,13 +228,13 @@ VISTAS.hoy = function () {
 
   // Aviso de bienvenida el día de inicio
   if (dia.fecha === plan.inicio && estado.ajustes.fechaInicio === dia.fecha && eDia === "pendiente") {
-    html += "<div class='aviso aviso-azul'><span class='aviso-ico'>👋</span><div><strong>Así funciona tu plan:</strong> cada día tiene una sesión principal (estudiar una parte del tema + su mini test) y una práctica corta de 15 min (ortografía, psicotécnico o test relámpago). Cuando completas todo, el día se pone en verde ✓ en el calendario. <strong>Retomas el Tema 1 donde lo dejaste: art. 65 (Corona) y Cortes Generales (arts. 65–96).</strong></div></div>";
+    html += "<div class='aviso aviso-azul'><span class='aviso-ico'>👋</span><div><strong>Así funciona tu plan:</strong> cada día tiene una sesión principal (estudiar una parte del tema + su mini test) y una práctica corta de 15 min (ortografía, psicotécnico o test relámpago). Cuando completas todo, el día se pone en verde ✓ en el calendario. <strong>Retomas el Tema 1 donde lo dejaste: parte C (el refrendo del art. 64 y las Cortes Generales, arts. 65–96); la parte B (arts. 56–63) ya está hecha.</strong></div></div>";
   }
   if (atrasadas > 0) {
     html += "<div class='aviso aviso-ambar'><span class='aviso-ico'>🗂️</span><div>Tienes <strong>" + atrasadas + " sesión" + (atrasadas === 1 ? "" : "es") + " pendiente" + (atrasadas === 1 ? "" : "s") + "</strong> de días anteriores. No pasa nada: avanza con el día de hoy o pulsa <button class='btn btn-pequeno btn-sec' onclick='recalcularDesdeAjustes()'>Recalcular plan</button> para redistribuir lo que queda desde hoy.</div></div>";
   }
   if (!estado.ajustes.fechaExamen) {
-    html += "<div class='aviso aviso-ambar'><span class='aviso-ico'>📅</span><div><strong>Aún no hay fecha de examen publicada.</strong> En cuanto el Ayuntamiento la publique, pulsa <strong>«Fecha examen»</strong> arriba y el plan se recalculará solo para que te dé tiempo.</div></div>";
+    html += "<div class='aviso aviso-ambar'><span class='aviso-ico'>📅</span><div><strong>Aún no hay fecha de examen publicada.</strong> En cuanto el Ayuntamiento la publique, esta web la aplicará automáticamente y recalculará el plan (te avisará y te dirá si necesitas más horas al día). También puedes introducirla a mano con <strong>«Fecha examen»</strong> arriba.</div></div>";
   } else {
     const av = analizarViabilidad(estado.ajustes, estado);
     if (av && !av.factible) {
