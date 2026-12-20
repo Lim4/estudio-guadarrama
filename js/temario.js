@@ -17,10 +17,12 @@ const TEMAS = [
       { id: "1c", titulo: "La Corona (fin) y las Cortes Generales (art. 64 y arts. 65-96)", detalle: "El refrendo (art. 64) · Casa Real (65) · Cortes Generales: Congreso y Senado (66-80) · leyes y normas (81-86) · tratados (87-96).", hecha: false }
     ],
     claves: [
-      "Valores superiores: libertad, justicia, igualdad y pluralismo político (art. 1.1). Forma política: Monarquía parlamentaria.",
-      "Los derechos de la Sección 1.ª del Capítulo II (arts. 15-29) + art. 14 tienen tutela preferente y sumaria y recurso de amparo (art. 53).",
       "El Rey no es responsable (art. 56.3). Art. 64: los actos del Rey serán refrendados por el Presidente del Gobierno y, en su caso, por los Ministros competentes; la propuesta de disolución y convocatoria de elecciones y el nombramiento del Presidente del Gobierno se refrendan por el Presidente del Congreso.",
-      "Cortes Generales: representan al pueblo, ejercen la potestad legislativa, aprueban los presupuestos y controlan al Gobierno (art. 66)."
+      "Cortes Generales: representan al pueblo, ejercen la potestad legislativa, aprueban los presupuestos y controlan al Gobierno (art. 66).",
+      "Congreso de los Diputados: entre 300 y 400 diputados, elegidos por sufragio universal, libre, igual, directo y secreto (art. 68.1). Senado: cuatro senadores por provincia peninsular (art. 69.2).",
+      "Decreto-ley (art. 86): el Gobierno solo puede dictarlo en caso de urgente necesidad y debe someterse a convalidación o derogación del Congreso en el plazo de 30 días.",
+      "Repaso de la parte A: valores superiores: libertad, justicia, igualdad y pluralismo político (art. 1.1). Forma política: Monarquía parlamentaria.",
+      "Repaso de la parte A: los derechos de la Sección 1.ª del Capítulo II (arts. 15-29) + art. 14 tienen tutela preferente y sumaria y recurso de amparo (art. 53)."
     ]
   },
   {
