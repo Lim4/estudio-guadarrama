@@ -55,7 +55,7 @@ function abrirModalTema(id) {
   html += "<h4 style='margin:16px 0 4px;font-size:14px'>📚 Partes de estudio (" + v.hechas + "/" + v.total + " hechas)</h4><div class='partes-lista'>";
   html += t.partes.map(p => {
     const hecha = dosisHecha(estado, id, p.id);
-    return "<div class='parte-fila" + (hecha ? " hecha" : "") + "'><span class='parte-check'>✓</span><div><strong>Parte " + etiquetaParte(p.id) + ": " + esc(p.titulo) + "</strong><span>" + esc(p.detalle || "") + "</span></div></div>";
+    return "<div class='parte-fila" + (hecha ? " hecha" : "") + "'><span class='parte-check'>✓</span><div><strong>Parte " + etiquetaParte(p.id) + ": " + esc(p.titulo) + "</strong>" + (p.estudiar ? "<span class='parte-estudiar'>📖 Estudia: <strong>" + esc(p.estudiar) + "</strong></span>" : "") + "<span>" + esc(p.detalle || "") + "</span></div></div>";
   }).join("");
   html += "</div>";
   html += "<p class='mini muted' style='margin-top:8px'>Las partes se marcan solas al completar la sesión de estudio y su mini test en el calendario. Si quieres practicar por tu cuenta, usa estos botones:</p>";

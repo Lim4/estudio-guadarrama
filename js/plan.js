@@ -134,6 +134,17 @@ const SIMULACROS = {
 
 function etiquetaParte(parteId) { return String(parteId).replace(/^\d+/, "").toUpperCase(); }
 
+// Devuelve la parte del temario (con su rango "estudiar") a la que corresponde una sesión de estudio.
+function parteDeSesion(s) {
+  if (!s || (s.tipo !== "estudio" && s.tipo !== "of-estudio")) return null;
+  const t = buscarTema(s.tema);
+  return t ? (t.partes.find(x => x.id === s.parte) || null) : null;
+}
+function textoEstudiarSesion(s) {
+  const p = parteDeSesion(s);
+  return p && p.estudiar ? p.estudiar : "";
+}
+
 function sesionEstudio(temaId, parteId) {
   const t = buscarTema(temaId); const p = t.partes.find(x => x.id === parteId);
   const esB2 = t.bloque === 2;

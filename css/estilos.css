@@ -243,6 +243,23 @@ p { margin: 0; }
 .sesion-cuerpo { flex: 1; min-width: 0; }
 .sesion-etiquetas { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
 .sesion-titulo { font-weight: 720; font-size: 16px; margin-bottom: 3px; }
+.sesion-estudiar {
+  display: flex; gap: 7px; align-items: flex-start; margin: 8px 0 7px; padding: 8px 11px;
+  background: var(--azul-suave); border: 1px solid color-mix(in srgb, var(--azul) 28%, transparent);
+  border-radius: 10px; font-size: 14px; line-height: 1.35; color: var(--texto);
+}
+.sesion-estudiar strong { font-weight: 760; }
+.sesion-estudiar-ico { flex: 0 0 auto; line-height: 1.35; }
+.estudiar-caja {
+  display: flex; gap: 10px; align-items: flex-start; margin: 12px 0 10px; padding: 12px 14px;
+  background: var(--azul-suave); border: 1px solid color-mix(in srgb, var(--azul) 32%, transparent);
+  border-radius: 12px; border-left: 4px solid var(--azul);
+}
+.estudiar-caja-ico { font-size: 20px; line-height: 1.25; flex: 0 0 auto; }
+.estudiar-caja-etq { display: block; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--texto-2); margin-bottom: 2px; }
+.estudiar-caja strong { display: block; font-size: 15.5px; line-height: 1.35; }
+.parte-estudiar { display: block; margin: 3px 0 4px; color: var(--azul); font-size: 13.2px; }
+html.dark .parte-estudiar { color: var(--azul); }
 .sesion-detalle { color: var(--texto-2); font-size: 13.8px; white-space: pre-line; }
 .sesion-pie { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; align-items: center; }
 .duracion { color: var(--texto-3); font-size: 12.5px; font-weight: 600; }

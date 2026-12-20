@@ -22,6 +22,7 @@ function htmlSesion(s, dia, opciones) {
   const e = estadoSesion(s, estado);
   const et = etiquetaSesionTipo(s);
   const esEstudio = s.check === "estudio";
+  const estudiar = esEstudio ? textoEstudiarSesion(s) : "";
   const clases = ["sesion", s.clave ? "clave" : "apoyo"];
   if (e === "hecha") clases.push("hecha");
   const idJs = String(s.id).replace(/'/g, "\\'");
@@ -57,6 +58,7 @@ function htmlSesion(s, dia, opciones) {
     "<div class='sesion-cuerpo'>" +
       "<div class='sesion-etiquetas'>" + badges + "</div>" +
       "<div class='sesion-titulo'>" + esc(s.titulo) + "</div>" +
+      (estudiar ? "<div class='sesion-estudiar'><span class='sesion-estudiar-ico'>📖</span><span>Estudia: <strong>" + esc(estudiar) + "</strong></span></div>" : "") +
       (s.detalle ? "<div class='sesion-detalle'>" + esc(s.detalle) + "</div>" : "") +
       "<div class='sesion-pie'>" + botones + "<span class='duracion'>⏱ " + esc(sumarMinutosTexto(s.minutos || 0)) + "</span></div>" +
     "</div>" +
@@ -99,9 +101,11 @@ function abrirModalModoExpres() {
   let html = "<p class='muted' style='font-size:14px'>¿Hoy solo tienes <strong>30–40 minutos</strong>? Esta es la sesión mínima priorizada. Lo importante es no romper el hábito: vale más poco y bien que nada.</p>";
   if (principal.check === "estudio") {
     const t = buscarTema(principal.tema);
+    const estudiarExp = textoEstudiarSesion(principal);
     html += "<div class='tarjeta tarjeta-pad' style='margin-top:14px;box-shadow:none'>" +
       "<div class='fila envuelve' style='margin-bottom:8px'><span class='badge badge-verde'>Paso 1</span><span class='badge badge-azul'>10–15 min</span></div>" +
       "<strong>" + esc(principal.titulo) + "</strong>" +
+      (estudiarExp ? "<div class='sesion-estudiar'><span class='sesion-estudiar-ico'>📖</span><span>Estudia: <strong>" + esc(estudiarExp) + "</strong></span></div>" : "") +
       "<ul class='claves' style='margin-top:10px'>" + (t.claves || []).slice(0, 4).map(c => "<li>" + esc(c) + "</li>").join("") + "</ul>" +
       "<div class='fila envuelve' style='margin-top:12px'><a class='btn btn-pequeno btn-sec' href='" + esc(t.enlaceVence) + "' target='_blank' rel='noopener'>Abrir en vence.es ↗</a>" +
       "<button class='btn btn-pequeno btn-sec' onclick=\"marcarEstudio('" + principal.id + "')\">He leído las claves</button>" +

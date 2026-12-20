@@ -231,9 +231,11 @@ function abrirModalEstudio(sesionId) {
   const s = ref.sesion, t = buscarTema(s.tema);
   const u = estado.unidades[sesionId] || {};
   const enlace = (t && t.enlaceVence) ? t.enlaceVence : VENCE_BASE + s.tema;
+  const estudiar = textoEstudiarSesion(s);
   const html =
     "<div class='fila envuelve' style='margin-bottom:10px'><span class='badge badge-verde'>Tema " + s.tema + "</span><span class='badge badge-azul'>" + esc(t.leyes || "") + "</span></div>" +
     "<p style='font-size:15px'><strong>" + esc(s.titulo) + "</strong></p>" +
+    (estudiar ? "<div class='estudiar-caja'><span class='estudiar-caja-ico'>📖</span><div><span class='estudiar-caja-etq'>Lo que debes estudiar en esta sesión</span><strong>" + esc(estudiar.charAt(0).toUpperCase() + estudiar.slice(1)) + "</strong></div></div>" : "") +
     "<p class='muted pequena' style='margin-top:4px'>" + esc(s.detalle || "") + "</p>" +
     "<div class='aviso aviso-azul' style='margin-top:14px'><span class='aviso-ico'>📚</span><div>Estudia esta parte en tu temario o en <a href='" + esc(enlace) + "' target='_blank' rel='noopener'>vence.es (Tema " + s.tema + ")</a>. Cuando termines, márcalo y haz el mini test.</div></div>" +
     "<h4 style='margin:16px 0 8px;font-size:14px'>🔑 Claves que debes recordar</h4>" +
