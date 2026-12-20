@@ -29,7 +29,7 @@ VISTAS.temario = function () {
   let totalPartes = 0, hechasPartes = 0;
   TEMAS.forEach(t => t.partes.forEach(p => { totalPartes++; if (dosisHecha(estado, t.id, p.id)) hechasPartes++; }));
   let html = "<div class='tarjeta tarjeta-pad' style='margin-bottom:6px'>" +
-    "<div class='fila-entre envuelve'><div><h2 style='font-size:20px'>Temario oficial · 38 temas</h2><p class='muted pequena' style='margin-top:4px'>Sigue el temario de la convocatoria (alineado con vence.es). Las partes se marcan como hechas al completar la sesión de estudio + mini test en tu calendario.</p></div>" +
+    "<div class='fila-entre envuelve'><div><h2 style='font-size:20px'>Temario oficial · 38 temas</h2><p class='muted pequena' style='margin-top:4px'>Sigue el programa oficial de la convocatoria (Anexo I de las bases), con los artículos contrastados con los textos consolidados del BOE. Las partes se marcan como hechas al completar la sesión de estudio + mini test en tu calendario.</p></div>" +
     "<div style='text-align:right'><strong style='font-size:22px'>" + completos + "/38</strong><div class='mini muted'>temas completos</div><div class='mini muted'>" + hechasPartes + "/" + totalPartes + " partes estudiadas</div></div></div>" +
     "<div class='barra' style='margin-top:12px'><i style='width:" + Math.round((completos / 38) * 100) + "%'></i></div>" +
     "</div>";
