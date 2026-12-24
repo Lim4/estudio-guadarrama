@@ -239,45 +239,131 @@ function generarPlan(ajustes, estado, opciones) {
   opciones = opciones || {};
   const desde = opciones.desde || null;
   const planAnterior = opciones.planAnterior || null;
+  const anclarHechas = !!opciones.anclarHechas;
   const inicioISO = ajustes.fechaInicio || "2026-12-20";
   const inicio = parseISO(inicioISO);
   const examenISO = ajustes.fechaExamen || null;
   const examen = examenISO ? parseISO(examenISO) : null;
   const HORIZONTE_BASE = 210;
   const fin = examen ? addDias(examen, -1) : addDias(inicio, HORIZONTE_BASE);
+  const finISO = examenISO || fechaISO(fin);
   const usarFestivos = ajustes.saltarFestivos !== false;
   const festivos = new Set(usarFestivos ? CONVOCATORIA.festivos : []);
   const horas = Number(ajustes.horasDia) || 2;
   const unidadesDia = unidadesPorDiaSegunHoras(horas);
+  const hoy = hoyISO();
+
+  // Al regenerar el plan, las sesiones ya completadas se conservan en el día en que se
+  // hicieron (según estado.unidades), en lugar de desaparecer y dejar los días pasados
+  // llenos de tareas pendientes. Las sesiones solo empezadas (parciales) siguen en la
+  // cola para poder terminarlas desde hoy.
+  const todas = {};
+  const anclaPorFecha = {};
+  const ancladas = new Set();
+  if (anclarHechas) {
+    for (const t of TEMAS.filter(t => t.bloque === 1)) {
+      for (const p of t.partes) { const s = sesionEstudio(t.id, p.id); todas[s.id] = s; }
+      const sTest = sesionTestTema(t.id); todas[sTest.id] = sTest;
+    }
+    REPASOS.forEach(r => { const s = sesionRepaso(r); todas[s.id] = s; });
+    ["b2", "ortografia", "psico", "b1"].forEach(s => { const ses = sesionSimulacro(s, "sim:" + s); todas[ses.id] = ses; });
+    for (const t of TEMAS.filter(t => t.bloque === 2)) {
+      const sEst = sesionEstudio(t.id, t.partes[0].id); todas[sEst.id] = sEst;
+      const sTest = sesionTestTema(t.id); todas[sTest.id] = sTest;
+    }
+    Object.keys(estado.unidades || {}).forEach(id => {
+      const s = todas[id]; if (!s) return;
+      const u = estado.unidades[id];
+      if (!u || estadoSesion(s, estado) !== "hecha") return;
+      let f = u.fecha || (u.fechaHecha ? String(u.fechaHecha).slice(0, 10) : "");
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(f)) return;
+      if (f < inicioISO) f = inicioISO;
+      if (f > finISO) return;
+      ancladas.add(id);
+      (anclaPorFecha[f] = anclaPorFecha[f] || []).push(s);
+    });
+  }
 
   // Cola principal del bloque I (solo lo pendiente)
   const cola = [];
   for (const t of TEMAS.filter(t => t.bloque === 1)) {
-    for (const p of t.partes) if (!dosisHecha(estado, t.id, p.id)) cola.push(sesionEstudio(t.id, p.id));
+    for (const p of t.partes) if (!dosisHecha(estado, t.id, p.id)) { const s = sesionEstudio(t.id, p.id); if (!ancladas.has(s.id)) cola.push(s); }
     const sTest = sesionTestTema(t.id);
-    if (!unidadHecha(estado, sTest.id)) cola.push(sTest);
+    if (!unidadHecha(estado, sTest.id) && !ancladas.has(sTest.id)) cola.push(sTest);
   }
-  REPASOS.forEach(r => { const s = sesionRepaso(r); if (!unidadHecha(estado, s.id)) cola.push(s); });
-  ["b2", "ortografia", "psico", "b1"].forEach(s => { const ses = sesionSimulacro(s, "sim:" + s); if (!unidadHecha(estado, ses.id)) cola.push(ses); });
+  REPASOS.forEach(r => { const s = sesionRepaso(r); if (!unidadHecha(estado, s.id) && !ancladas.has(s.id)) cola.push(s); });
+  ["b2", "ortografia", "psico", "b1"].forEach(s => { const ses = sesionSimulacro(s, "sim:" + s); if (!unidadHecha(estado, ses.id) && !ancladas.has(ses.id)) cola.push(ses); });
 
   // Cola de ofimática (bloque II): un estudio + un test por tema
   const colaOf = [];
   for (const t of TEMAS.filter(t => t.bloque === 2)) {
     const sEst = sesionEstudio(t.id, t.partes[0].id);
-    if (!dosisHecha(estado, t.id, t.partes[0].id)) colaOf.push(sEst);
+    if (!dosisHecha(estado, t.id, t.partes[0].id) && !ancladas.has(sEst.id)) colaOf.push(sEst);
     const sTest = sesionTestTema(t.id);
-    if (!unidadHecha(estado, sTest.id)) colaOf.push(sTest);
+    if (!unidadHecha(estado, sTest.id) && !ancladas.has(sTest.id)) colaOf.push(sTest);
   }
 
   const dias = [];
   let iCola = 0, iOf = 0, iFin = 0, nPractica = 0, ultimaCola = null;
   const temasVistos = new Set();
-  const finISO = examenISO || fechaISO(fin);
   const planViejo = planAnterior && Array.isArray(planAnterior.dias) ? planAnterior.dias : [];
+  if (anclarHechas) {
+    Object.keys(anclaPorFecha).forEach(f => {
+      if (f < hoy) anclaPorFecha[f].forEach(s => { if (s.tema && (s.tipo === "estudio" || s.tipo === "of-estudio")) temasVistos.add(s.tema); });
+    });
+  }
 
   for (let d = new Date(inicio); d <= fin; d = addDias(d, 1)) {
     const iso = fechaISO(d), dow = d.getDay();
     const esInicio = iso === inicioISO;
+
+    const anclasDia = anclarHechas && anclaPorFecha[iso] ? anclaPorFecha[iso] : [];
+
+    // Días anteriores a hoy: se reconstruyen solo con las sesiones ya completadas, en su fecha real.
+    if (anclarHechas && iso < hoy) {
+      if (!anclasDia.length) {
+        // Aunque no haya sesión principal, si la práctica diaria de ese día está hecha se muestra.
+        const uPrac = estado.unidades && estado.unidades["prac:" + iso];
+        if (uPrac && (uPrac.hecha || uPrac.estudio)) {
+          const dia = { fecha: iso, dow: dow, tipo: "estudio", titulo: "", titulos: [], sesiones: [], minutos: 0 };
+          const prac = sesionPractica(iso, nPractica, Array.from(temasVistos));
+          nPractica++;
+          dia.sesiones.push(prac);
+          dia.titulo = prac.etiquetaCorta;
+          dia.titulos = [prac.etiquetaCorta];
+          dia.minutos = prac.minutos || 0;
+          dias.push(dia);
+          continue;
+        }
+        if (!esInicio) {
+          if (dow === 0 && ajustes.domingoDescanso !== false) { dias.push({ fecha: iso, dow: dow, tipo: "descanso", titulo: "", titulos: [], sesiones: [], minutos: 0 }); continue; }
+          if (festivos.has(iso)) { dias.push({ fecha: iso, dow: dow, tipo: "festivo", titulo: "", titulos: [], sesiones: [], minutos: 0 }); continue; }
+        }
+        // Día pasado sin actividad: se deja vacío; no se rellena con tareas pendientes.
+        dias.push({ fecha: iso, dow: dow, tipo: "estudio", titulo: "", titulos: [], sesiones: [], minutos: 0 });
+        continue;
+      }
+      const dia = { fecha: iso, dow: dow, tipo: "estudio", titulo: "", titulos: [], sesiones: [], minutos: 0 };
+      anclasDia.forEach(s => dia.sesiones.push(s));
+      const p0 = anclasDia[0];
+      if (p0.tipo === "estudio") dia.tipo = "estudio";
+      else if (p0.tipo === "of-estudio" || p0.tipo === "of-test") dia.tipo = "ofimatica";
+      else if (p0.tipo === "test") dia.tipo = "test";
+      else if (p0.tipo === "repaso") dia.tipo = "repaso";
+      else if (p0.tipo === "simulacro") dia.tipo = "simulacro";
+      dia.titulo = anclasDia.map(s => s.etiquetaCorta).join(" + ");
+      if (!anclasDia.some(s => s.tipo === "simulacro")) {
+        const prac = sesionPractica(iso, nPractica, Array.from(temasVistos));
+        nPractica++;
+        dia.sesiones.push(prac);
+        dia.titulos = anclasDia.map(s => s.etiquetaCorta).concat(prac.etiquetaCorta);
+      } else {
+        dia.titulos = anclasDia.map(s => s.etiquetaCorta);
+      }
+      dia.minutos = dia.sesiones.reduce((a, s) => a + (s.minutos || 0), 0);
+      dias.push(dia);
+      continue;
+    }
 
     if (desde && iso < desde && planViejo.length) {
       const prev = planViejo.find(x => x.fecha === iso);
@@ -291,14 +377,16 @@ function generarPlan(ajustes, estado, opciones) {
 
     const dia = { fecha: iso, dow: dow, tipo: "estudio", titulo: "", titulos: [], sesiones: [], minutos: 0 };
     if (!esInicio) {
-      if (dow === 0 && ajustes.domingoDescanso !== false) { dia.tipo = "descanso"; dias.push(dia); continue; }
-      if (festivos.has(iso)) { dia.tipo = "festivo"; dias.push(dia); continue; }
+      if (dow === 0 && ajustes.domingoDescanso !== false && !anclasDia.length) { dia.tipo = "descanso"; dias.push(dia); continue; }
+      if (festivos.has(iso) && !anclasDia.length) { dia.tipo = "festivo"; dias.push(dia); continue; }
     }
-    const principales = [];
-    if (dow === 6 && iOf < colaOf.length) {
+    const principales = anclasDia.slice();
+    const anclasB2 = principales.filter(s => s.esB2).length;
+    if (dow === 6 && anclasB2 === 0 && iOf < colaOf.length) {
       principales.push(colaOf[iOf++]);
     } else {
-      for (let k = 0; k < unidadesDia && iCola < cola.length; k++) principales.push(cola[iCola++]);
+      const cupo = Math.max(0, unidadesDia - principales.filter(s => s.clave).length);
+      for (let k = 0; k < cupo && iCola < cola.length; k++) principales.push(cola[iCola++]);
       if (principales.length === 0) {
         for (let k = 0; k < unidadesDia && iOf < colaOf.length; k++) principales.push(colaOf[iOf++]);
       }

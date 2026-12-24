@@ -87,7 +87,7 @@ function guardarAjustes() {
   if (av) mostrarResultadoFecha(av); else toast("Ajustes guardados y plan recalculado");
 }
 function pedirRegenerarDesdeInicio() {
-  abrirModal("Regenerar el plan desde el inicio", "<p>Se volverá a repartir todo lo pendiente desde la fecha de inicio, conservando los temas ya estudiados y tu historial de tests. Los días ya completados quedarán vacíos si su sesión deja de estar en el plan.</p><p class='muted pequena' style='margin-top:6px'>Si solo quieres redistribuir lo que queda desde hoy, usa mejor «Guardar y recalcular».</p><div class='fila envuelve' style='margin-top:16px'><button class='btn' onclick='confirmarRegenerarDesdeInicio()'>Sí, regenerar desde el inicio</button><button class='btn btn-sec' onclick='cerrarModal()'>Cancelar</button></div>");
+  abrirModal("Regenerar el plan desde el inicio", "<p>Se volverá a repartir lo pendiente desde la fecha de inicio. Los temas ya estudiados, tus tests y las sesiones ya completadas se conservan en el día en que los hiciste.</p><p class='muted pequena' style='margin-top:6px'>Si solo quieres redistribuir lo que queda desde hoy, usa mejor «Guardar y recalcular».</p><div class='fila envuelve' style='margin-top:16px'><button class='btn' onclick='confirmarRegenerarDesdeInicio()'>Sí, regenerar desde el inicio</button><button class='btn btn-sec' onclick='cerrarModal()'>Cancelar</button></div>");
 }
 function confirmarRegenerarDesdeInicio() {
   cerrarModal();

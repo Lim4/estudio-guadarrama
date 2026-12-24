@@ -7,8 +7,8 @@ const CLAVE_TEMA = "guadarrama_tema_v1";
 const FECHA_INICIO_DEFECTO = "2026-12-20";
 // Súbela cuando cambie la estructura del temario o del plan: la web regenera el calendario
 // conservando las dosis estudiadas y los tests.
-// v4: regenera los calendarios antiguos del Tema 2 Parte B (versión anterior del temario).
-const VERSION_ESTRUCTURA = 4;
+// v5: recupera los días ya hechos en su fecha real al regenerar el calendario.
+const VERSION_ESTRUCTURA = 5;
 const VISTAS = {};
 const DESPUES = {};
 const TITULOS_VISTA = { hoy: "Hoy", calendario: "Calendario", temario: "Temario", tests: "Tests", simulacros: "Simulacros", progreso: "Progreso", convocatoria: "Convocatoria", ajustes: "Ajustes" };
@@ -80,7 +80,7 @@ function firmaAjustes(a) {
 }
 function generarYGuardar(opts) {
   opts = opts || {};
-  const nuevo = generarPlan(estado.ajustes, estado, { desde: opts.desde || null, planAnterior: opts.planAnterior || null });
+  const nuevo = generarPlan(estado.ajustes, estado, { desde: opts.desde || null, planAnterior: opts.planAnterior || null, anclarHechas: true });
   nuevo.firma = firmaAjustes(estado.ajustes);
   nuevo.versionEstructura = VERSION_ESTRUCTURA;
   nuevo.generado = new Date().toISOString();
@@ -93,8 +93,8 @@ function generarYGuardar(opts) {
 function asegurarPlan(modo) {
   modo = modo || "auto";
   if (modo === "auto") {
-    // Si cambió la estructura del temario (p. ej. el art. 64 vuelve a la sesión de hoy), se regenera
-    // desde el inicio. Las dosis y los tests ya hechos se conservan porque van por id.
+    // Si cambió la estructura del temario, se regenera conservando las sesiones ya hechas
+    // en el día en que se hicieron y reasignando lo pendiente desde hoy.
     if (estado.plan && estado.plan.versionEstructura !== VERSION_ESTRUCTURA) return generarYGuardar();
     if (estado.plan && estado.plan.firma === firmaAjustes(estado.ajustes) && Array.isArray(estado.plan.dias)) { plan = estado.plan; return plan; }
     if (estado.plan) return generarYGuardar({ desde: hoyISO(), planAnterior: estado.plan });

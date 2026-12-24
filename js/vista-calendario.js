@@ -98,7 +98,7 @@ VISTAS.calendario = function () {
   "</div>";
 
   const r = resumirPlan(plan.dias, estado);
-  html += "<div class='aviso " + (r.porcentaje >= 100 ? "aviso-verde" : "aviso-azul") + "' style='margin-top:0;margin-bottom:14px'><span class='aviso-ico'>🗓️</span><div>Llevas <strong>" + r.hechos + " de " + r.activos + " días completados</strong> (" + r.porcentaje + "%). Los días en <strong>verde ✓</strong> son los que ya has terminado por completo (sesión principal + práctica). Los <strong>parciales</strong> tienen alguna parte hecha.</div></div>";
+  html += "<div class='aviso " + (r.porcentaje >= 100 ? "aviso-verde" : "aviso-azul") + "' style='margin-top:0;margin-bottom:14px'><span class='aviso-ico'>🗓️</span><div>Llevas <strong>" + r.hechos + " de " + r.activos + " días completados</strong> (" + r.porcentaje + "%). Los días en <strong>verde ✓</strong> son los que ya tienes completos. Los <strong>parciales</strong> tienen alguna parte hecha y otra pendiente.</div></div>";
 
   html += "<div class='cal-rejilla'>";
   cabSemana.forEach(d => { html += "<div class='cal-dia-sem'>" + d + "</div>"; });
