@@ -7,7 +7,8 @@ const CLAVE_TEMA = "guadarrama_tema_v1";
 const FECHA_INICIO_DEFECTO = "2026-12-20";
 // Súbela cuando cambie la estructura del temario o del plan: la web regenera el calendario
 // conservando las dosis estudiadas y los tests.
-const VERSION_ESTRUCTURA = 3;
+// v4: regenera los calendarios antiguos del Tema 2 Parte B (versión anterior del temario).
+const VERSION_ESTRUCTURA = 4;
 const VISTAS = {};
 const DESPUES = {};
 const TITULOS_VISTA = { hoy: "Hoy", calendario: "Calendario", temario: "Temario", tests: "Tests", simulacros: "Simulacros", progreso: "Progreso", convocatoria: "Convocatoria", ajustes: "Ajustes" };
